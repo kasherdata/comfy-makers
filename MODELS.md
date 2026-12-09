@@ -17,6 +17,33 @@ You don't need all of them. Pick what you'll use:
 
 **Smaller files for weaker cards:** many of these models also come in smaller `int8`, `fp8` or `fp4` files on the same Hugging Face pages. If you use one, edit the file name in `models.json` and in the model's recipe in `recipes/`.
 
+## Download checklist (each file once)
+
+Several models share files. This list has every file just once, with the models that need it. Download only the rows for the models you want.
+
+| Folder | File | Size | Needed by |
+|---|---|---|---|
+| `diffusion_models` | [z_image_turbo_bf16.safetensors](https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors) | 12.3 GB | Z-Image Turbo |
+| `text_encoders` | [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors) | 8.0 GB | Z-Image Turbo, FLUX.2 Klein 4B |
+| `vae` | [ae.safetensors](https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/vae/ae.safetensors) | 0.3 GB | Z-Image Turbo |
+| `diffusion_models` | [flux-2-klein-4b.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/diffusion_models/flux-2-klein-4b.safetensors) | 7.8 GB | FLUX.2 Klein 4B |
+| `vae` | [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors) | 0.3 GB | FLUX.2 Klein 4B, FLUX.2 Klein 9B, FLUX.3 Klein |
+| `diffusion_models` | [flux-2-klein-9b.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-klein-9B/resolve/main/flux-2-klein-9b.safetensors) | 18.2 GB | FLUX.2 Klein 9B |
+| `text_encoders` | [qwen_3_8b.safetensors](https://huggingface.co/Comfy-Org/Flux-2-Klein-9B/resolve/main/split_files/text_encoders/qwen_3_8b.safetensors) | 16.4 GB | FLUX.2 Klein 9B |
+| `diffusion_models` | [flux3-image-klein-bf16.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors) | 11.1 GB | FLUX.3 Klein |
+| `text_encoders` | [qwen3vl_4b_bf16.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors) | 8.9 GB | FLUX.3 Klein |
+| `diffusion_models` | [wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors) | 14.3 GB | Wan 2.2 14B |
+| `diffusion_models` | [wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors) | 14.3 GB | Wan 2.2 14B |
+| `text_encoders` | [umt5_xxl_fp8_e4m3fn_scaled.safetensors](https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors) | 6.7 GB | Wan 2.2 14B |
+| `vae` | [wan_2.1_vae.safetensors](https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/vae/wan_2.1_vae.safetensors) | 0.25 GB | Wan 2.2 14B |
+| `diffusion_models` | [pixal3d_multiview_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_multiview_int8_convrot.safetensors) | 5.6 GB | Pixal3D |
+| `vae` | [trellis_2_shape_vae_bf16.safetensors](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors) | 1.1 GB | Pixal3D |
+| `vae` | [trellis_2_texture_vae_bf16.safetensors](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors) | 0.9 GB | Pixal3D |
+| `clip_vision` | [dino_v3_L_naf_fp32.safetensors](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors) | 1.2 GB | Pixal3D |
+| `background_removal` | [birefnet.safetensors](https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors) | 0.4 GB | Pixal3D |
+
+The sections below list the same files per model.
+
 ## Z-Image Turbo (fast, photoreal)
 
 Licence: Apache 2.0 (free, commercial use OK).
