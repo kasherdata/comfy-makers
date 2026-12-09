@@ -1,0 +1,329 @@
+{
+ "_about": "Picture/video/3D models the makers know. Add your own: copy an entry, make a recipe in recipes/ (ComfyUI API format), list its files. 'lora_targets' names the recipe nodes LoRAs attach to.",
+ "models": [
+  {
+   "id": "z_image_turbo",
+   "label": "Z-Image Turbo (fast, photoreal)",
+   "kind": "image",
+   "recipe": "z_image_turbo",
+   "steps": 8,
+   "cfg": 1,
+   "lora_targets": {
+    "model": [
+     "loader_model"
+    ]
+   },
+   "files": [
+    {
+     "folder": "diffusion_models",
+     "name": "z_image_turbo_bf16.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors",
+     "size": "12.3 GB"
+    },
+    {
+     "folder": "text_encoders",
+     "name": "qwen_3_4b.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors",
+     "size": "8.0 GB"
+    },
+    {
+     "folder": "vae",
+     "name": "ae.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/vae/ae.safetensors",
+     "size": "0.3 GB"
+    }
+   ],
+   "licence": "Apache 2.0 (free, commercial use OK)."
+  },
+  {
+   "id": "flux2_klein_4b",
+   "label": "FLUX.2 Klein 4B",
+   "kind": "image",
+   "recipe": "flux2_klein_4b",
+   "steps": 4,
+   "cfg": 1,
+   "lora_targets": {
+    "model": [
+     "loader_model"
+    ]
+   },
+   "files": [
+    {
+     "folder": "diffusion_models",
+     "name": "flux-2-klein-4b.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/diffusion_models/flux-2-klein-4b.safetensors",
+     "size": "7.8 GB"
+    },
+    {
+     "folder": "text_encoders",
+     "name": "qwen_3_4b.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors",
+     "size": "8.0 GB"
+    },
+    {
+     "folder": "vae",
+     "name": "flux2-vae.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors",
+     "size": "0.3 GB"
+    }
+   ],
+   "licence": "Apache 2.0 (free, commercial use OK)."
+  },
+  {
+   "id": "flux2_klein_4b_edit",
+   "label": "FLUX.2 Klein 4B: edit a picture",
+   "kind": "edit",
+   "recipe": "flux2_klein_4b_edit",
+   "steps": 4,
+   "cfg": 1,
+   "lora_targets": {
+    "model": [
+     "loader_model"
+    ]
+   },
+   "files": [
+    {
+     "folder": "diffusion_models",
+     "name": "flux-2-klein-4b.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/diffusion_models/flux-2-klein-4b.safetensors",
+     "size": "7.8 GB"
+    },
+    {
+     "folder": "text_encoders",
+     "name": "qwen_3_4b.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors",
+     "size": "8.0 GB"
+    },
+    {
+     "folder": "vae",
+     "name": "flux2-vae.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors",
+     "size": "0.3 GB"
+    }
+   ],
+   "licence": "Apache 2.0 (free, commercial use OK)."
+  },
+  {
+   "id": "flux2_klein_9b",
+   "label": "FLUX.2 Klein 9B",
+   "kind": "image",
+   "recipe": "flux2_klein_9b",
+   "steps": 4,
+   "cfg": 1,
+   "lora_targets": {
+    "model": [
+     "loader_model"
+    ]
+   },
+   "files": [
+    {
+     "folder": "diffusion_models",
+     "name": "flux-2-klein-9b.safetensors",
+     "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-9B/resolve/main/flux-2-klein-9b.safetensors",
+     "size": "18.2 GB"
+    },
+    {
+     "folder": "text_encoders",
+     "name": "qwen_3_8b.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-9B/resolve/main/split_files/text_encoders/qwen_3_8b.safetensors",
+     "size": "16.4 GB"
+    },
+    {
+     "folder": "vae",
+     "name": "flux2-vae.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors",
+     "size": "0.3 GB"
+    }
+   ],
+   "licence": "FLUX Non-Commercial License (gated: sign in to Hugging Face and accept it on the model page first). Read the licence before selling anything made with it."
+  },
+  {
+   "id": "flux2_klein_9b_edit",
+   "label": "FLUX.2 Klein 9B: edit a picture",
+   "kind": "edit",
+   "recipe": "flux2_klein_9b_edit",
+   "steps": 4,
+   "cfg": 1,
+   "lora_targets": {
+    "model": [
+     "loader_model"
+    ]
+   },
+   "files": [
+    {
+     "folder": "diffusion_models",
+     "name": "flux-2-klein-9b.safetensors",
+     "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-9B/resolve/main/flux-2-klein-9b.safetensors",
+     "size": "18.2 GB"
+    },
+    {
+     "folder": "text_encoders",
+     "name": "qwen_3_8b.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-9B/resolve/main/split_files/text_encoders/qwen_3_8b.safetensors",
+     "size": "16.4 GB"
+    },
+    {
+     "folder": "vae",
+     "name": "flux2-vae.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors",
+     "size": "0.3 GB"
+    }
+   ],
+   "licence": "FLUX Non-Commercial License (gated: sign in to Hugging Face and accept it on the model page first). Read the licence before selling anything made with it."
+  },
+  {
+   "id": "flux3_klein",
+   "label": "FLUX.3 Klein",
+   "kind": "image",
+   "recipe": "flux3_klein",
+   "steps": 16,
+   "cfg": 1,
+   "lora_targets": {
+    "model": [
+     "loader_model"
+    ]
+   },
+   "files": [
+    {
+     "folder": "diffusion_models",
+     "name": "flux3-image-klein-bf16.safetensors",
+     "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors",
+     "size": "11.1 GB"
+    },
+    {
+     "folder": "text_encoders",
+     "name": "qwen3vl_4b_bf16.safetensors",
+     "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
+     "size": "8.9 GB"
+    },
+    {
+     "folder": "vae",
+     "name": "flux2-vae.safetensors",
+     "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+     "size": "0.3 GB"
+    }
+   ],
+   "licence": "FLUX Kommunity License (gated: sign in to Hugging Face and accept it on the model page first). Read the licence before selling anything made with it."
+  },
+  {
+   "id": "flux3_klein_edit",
+   "label": "FLUX.3 Klein: edit a picture (best for keeping a person's look)",
+   "kind": "edit",
+   "recipe": "flux3_klein_edit",
+   "steps": 16,
+   "cfg": 1,
+   "lora_targets": {
+    "model": [
+     "loader_model"
+    ]
+   },
+   "files": [
+    {
+     "folder": "diffusion_models",
+     "name": "flux3-image-klein-bf16.safetensors",
+     "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-bf16.safetensors",
+     "size": "11.1 GB"
+    },
+    {
+     "folder": "text_encoders",
+     "name": "qwen3vl_4b_bf16.safetensors",
+     "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
+     "size": "8.9 GB"
+    },
+    {
+     "folder": "vae",
+     "name": "flux2-vae.safetensors",
+     "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+     "size": "0.3 GB"
+    }
+   ],
+   "licence": "FLUX Kommunity License (gated: sign in to Hugging Face and accept it on the model page first). Read the licence before selling anything made with it.",
+   "prompt_hint": "Call the picture <ref_image_0> in the prompt, e.g. 'Edit <ref_image_0>: ...'"
+  },
+  {
+   "id": "wan22_i2v",
+   "label": "Wan 2.2 14B: picture to video",
+   "kind": "video",
+   "recipe": "wan22_i2v",
+   "steps": 20,
+   "cfg": 3.5,
+   "fps": 16,
+   "frame_step": 4,
+   "lora_targets": {
+    "high": [
+     "loader_high"
+    ],
+    "low": [
+     "loader_low"
+    ]
+   },
+   "files": [
+    {
+     "folder": "diffusion_models",
+     "name": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+     "size": "14.3 GB"
+    },
+    {
+     "folder": "diffusion_models",
+     "name": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+     "size": "14.3 GB"
+    },
+    {
+     "folder": "text_encoders",
+     "name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+     "size": "6.7 GB"
+    },
+    {
+     "folder": "vae",
+     "name": "wan_2.1_vae.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/vae/wan_2.1_vae.safetensors",
+     "size": "0.25 GB"
+    }
+   ],
+   "licence": "Apache 2.0 (free, commercial use OK).",
+   "note": "Wan LoRAs usually come in pairs (high noise + low noise): add the high one with 'high' and the low one with 'low'."
+  },
+  {
+   "id": "pixal3d_multiview",
+   "label": "Pixal3D: front/side/back pictures to a 3D model",
+   "kind": "3d",
+   "recipe": "pixal3d_multiview",
+   "files": [
+    {
+     "folder": "diffusion_models",
+     "name": "pixal3d_multiview_int8_convrot.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_multiview_int8_convrot.safetensors",
+     "size": "5.6 GB"
+    },
+    {
+     "folder": "vae",
+     "name": "trellis_2_shape_vae_bf16.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors",
+     "size": "1.1 GB"
+    },
+    {
+     "folder": "vae",
+     "name": "trellis_2_texture_vae_bf16.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors",
+     "size": "0.9 GB"
+    },
+    {
+     "folder": "clip_vision",
+     "name": "dino_v3_L_naf_fp32.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors",
+     "size": "1.2 GB"
+    },
+    {
+     "folder": "background_removal",
+     "name": "birefnet.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors",
+     "size": "0.4 GB"
+    }
+   ],
+   "licence": "MIT (free, commercial use OK)."
+  }
+ ]
+}

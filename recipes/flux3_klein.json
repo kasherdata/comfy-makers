@@ -1,0 +1,105 @@
+{
+ "loader_model": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "flux3-image-klein-bf16.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "loader_text": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_4b_bf16.safetensors",
+   "type": "flux3",
+   "device": "default"
+  }
+ },
+ "loader_vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  }
+ },
+ "prompt": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "loader_text",
+    0
+   ],
+   "text": ""
+  }
+ },
+ "canvas": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": 1024,
+   "height": 1024,
+   "batch_size": 1
+  }
+ },
+ "negative": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "loader_text",
+    0
+   ],
+   "text": ""
+  }
+ },
+ "sampler": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "loader_model",
+    0
+   ],
+   "positive": [
+    "prompt",
+    0
+   ],
+   "negative": [
+    "negative",
+    0
+   ],
+   "latent_image": [
+    "canvas",
+    0
+   ],
+   "seed": 0,
+   "steps": 16,
+   "cfg": 1,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1
+  }
+ },
+ "decode": {
+  "class_type": "VAEDecodeTiled",
+  "inputs": {
+   "samples": [
+    "sampler",
+    0
+   ],
+   "vae": [
+    "loader_vae",
+    0
+   ],
+   "tile_size": 512,
+   "overlap": 64,
+   "temporal_size": 64,
+   "temporal_overlap": 8
+  }
+ },
+ "save": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "decode",
+    0
+   ],
+   "filename_prefix": "makers/image"
+  }
+ }
+}

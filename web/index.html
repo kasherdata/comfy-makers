@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comfy Makers</title>
+<style>
+:root { --bg:#16181d; --panel:#1f232b; --line:#323844; --text:#e6e8ec; --dim:#98a0ad; --accent:#6ea8fe; --good:#5cc98a; --bad:#f07178; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+header { display:flex; gap:6px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+header h1 { font-size:17px; margin:0 14px 0 0; }
+.tab { background:none; border:1px solid transparent; color:var(--dim); padding:6px 12px; border-radius:6px; cursor:pointer; font-size:15px; }
+.tab.on { color:var(--text); border-color:var(--line); background:var(--panel); }
+#status { margin-left:auto; color:var(--dim); font-size:13px; }
+main { padding:16px; max-width:1300px; margin:auto; }
+section { display:none; } section.on { display:block; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
+label { display:block; color:var(--dim); font-size:13px; margin:10px 0 4px; }
+input, select, textarea { width:100%; background:#12141a; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px; font:inherit; }
+textarea { min-height:110px; resize:vertical; }
+.row { display:flex; gap:10px; flex-wrap:wrap; } .row > * { flex:1; min-width:120px; }
+button.go { background:var(--accent); color:#0b1220; border:0; padding:9px 16px; border-radius:6px; font-weight:600; cursor:pointer; margin-top:12px; }
+button.small { background:#2a303b; color:var(--text); border:1px solid var(--line); padding:4px 9px; border-radius:5px; cursor:pointer; font-size:13px; }
+.hint { color:var(--dim); font-size:13px; }
+.err { color:var(--bad); } .ok { color:var(--good); }
+.lora { display:flex; gap:6px; margin-top:6px; } .lora select { flex:3; } .lora input { flex:1; } .lora .t { flex:1; }
+.set { border:1px dashed var(--line); border-radius:8px; padding:8px; margin-top:8px; }
+.thumb { max-width:180px; max-height:180px; border-radius:6px; display:block; margin-top:6px; }
+.job { border-top:1px solid var(--line); padding:12px 0; }
+.job h3 { margin:0 0 4px; font-size:15px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; margin-top:8px; }
+.cell { background:#12141a; border:1px solid var(--line); border-radius:8px; padding:6px; font-size:12px; color:var(--dim); }
+.cell img, .cell video { width:100%; border-radius:5px; display:block; cursor:zoom-in; }
+.stars span { cursor:pointer; font-size:18px; color:#555; } .stars span.on { color:#f5c451; }
+#big { position:fixed; inset:0; background:#000d; display:none; align-items:center; justify-content:center; z-index:9; }
+#big img, #big video { max-width:96vw; max-height:94vh; }
+.missing a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Comfy Makers</h1>
+  <button class="tab on" data-t="image">Image Maker</button>
+  <button class="tab" data-t="video">Video Maker</button>
+  <button class="tab" data-t="character">Character Maker</button>
+  <button class="tab" data-t="results">Results</button>
+  <span id="status">…</span>
+</header>
+<main>
+<!-- IMAGE / VIDEO share one form; the tab picks which models show -->
+<section id="s-make" class="on">
+  <div class="card">
+    <div class="row">
+      <div><label>Model</label><select id="model"></select></div>
+      <div><label>Batch name (optional)</label><input id="name"></div>
+    </div>
+    <div id="modelinfo" class="hint"></div>
+    <div id="refbox" style="display:none">
+      <label id="reflabel">Picture to start from</label>
+      <input type="file" id="reffile" accept="image/*">
+      <img id="refimg" class="thumb">
+    </div>
+    <label>Prompts: one per paragraph (leave an empty line between prompts). Every prompt runs with every LoRA set and every seed.</label>
+    <textarea id="prompts" placeholder="A cozy medieval tavern interior, warm candlelight, wooden beams, photorealistic"></textarea>
+    <div id="negbox"><label>Negative prompt (only some models use it)</label><input id="negative"></div>
+    <label>LoRA sets: each set is one combination of LoRAs to try. Put a LoRA's trigger words in the prompt yourself.</label>
+    <div id="sets"></div>
+    <button class="small" id="addset">+ LoRA set</button>
+    <div class="row">
+      <div><label>How many seeds</label><input id="count" type="number" value="2" min="1"></div>
+      <div><label>Or exact seeds (comma separated)</label><input id="seeds" placeholder="424242, 7"></div>
+      <div><label>Width</label><input id="width" type="number" placeholder="model default"></div>
+      <div><label>Height</label><input id="height" type="number"></div>
+    </div>
+    <div class="row">
+      <div><label>Steps (blank = model default)</label><input id="steps" type="number"></div>
+      <div><label>CFG (blank = model default)</label><input id="cfg" type="number" step="0.1"></div>
+      <div id="secbox"><label>Video length (seconds)</label><input id="seconds" type="number" value="5" step="0.5"></div>
+    </div>
+    <button class="go" id="queue">Queue it</button> <span id="msg"></span>
+  </div>
+</section>
+
+<section id="s-character">
+  <div class="card">
+    <p class="hint">Turns a character picture into a turnaround sheet, a head turnaround sheet and 3D models. Needs FLUX.3 Klein (edit) and Pixal3D
+      (see MODELS.md). Start from <b>one</b> of these:</p>
+    <div class="row">
+      <div><label>A) A picture of the character (full body, plain background is best)</label><input type="file" id="c-picture" accept="image/*"><img id="c-picture-img" class="thumb"></div>
+      <div><label>B) Or a finished turnaround sheet (front, side facing right, back in one row)</label><input type="file" id="c-sheet" accept="image/*"><img id="c-sheet-img" class="thumb"></div>
+    </div>
+    <label>Extra words for the turnaround prompts (optional, e.g. "she wears a red cloak")</label><input id="c-extra">
+    <label><input type="checkbox" id="c-head" checked style="width:auto"> Make a head turnaround sheet too</label>
+    <label><input type="checkbox" id="c-body3d" checked style="width:auto"> Make a 3D body (sculpt) from the turnaround</label>
+    <label><input type="checkbox" id="c-head3d" checked style="width:auto"> Make a 3D head from the head turnaround</label>
+    <div class="row">
+      <div><label>Triangles</label><input id="c-tris" type="number" value="100000"></div>
+      <div><label>Texture size</label><select id="c-tex"><option>1024</option><option selected>2048</option><option>4096</option></select></div>
+      <div><label>Seed</label><input id="c-seed" type="number" value="424242"></div>
+    </div>
+    <label><input type="checkbox" id="c-wrap" style="width:auto"> Wrap a base mesh onto the 3D body in Blender (set "blender" in settings.json; see docs/WRAPPING.md)</label>
+    <div class="row">
+      <div><label>Base mesh file (.glb/.fbx/.obj, full path on this PC)</label><input id="c-base" placeholder="C:\models\base_human.glb"></div>
+      <div><label>Character height (metres)</label><input id="c-height" type="number" value="1.75" step="0.01"></div>
+    </div>
+    <button class="go" id="c-queue">Queue it</button> <span id="c-msg"></span>
+  </div>
+</section>
+
+<section id="s-results"><div class="card" id="jobs"></div></section>
+</main>
+<div id="big"></div>
+<script>
+const $ = s => document.querySelector(s);
+let INFO = null, TAB = "image", REF = "", C = {};
+const api = async (u, body) => { const r = await fetch(u, body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; };
+const upload = async file => { const r = await fetch("/api/upload?name=" + encodeURIComponent(file.name), {method:"POST", body:file}); return r.json(); };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+  TAB = b.dataset.t;
+  $("#s-make").classList.toggle("on", TAB === "image" || TAB === "video");
+  $("#s-character").classList.toggle("on", TAB === "character");
+  $("#s-results").classList.toggle("on", TAB === "results");
+  if (TAB === "image" || TAB === "video") fillModels();
+  if (TAB === "results") loadJobs();
+});
+
+async function loadInfo() {
+  INFO = await api("/api/models");
+  $("#status").innerHTML = INFO.comfy ? '<span class="ok">ComfyUI connected</span>' : '<span class="err">ComfyUI not running at ' + esc(INFO.settings.comfy_url) + '</span>';
+  fillModels();
+}
+function fillModels() {
+  if (!INFO) return;
+  const kinds = TAB === "video" ? ["video"] : ["image", "edit"];
+  const keep = $("#model").value;
+  $("#model").innerHTML = INFO.models.filter(m => kinds.includes(m.kind)).map(m => `<option value="${m.id}">${esc(m.label)}${m.installed ? "" : " (not installed)"}</option>`).join("");
+  if ([...$("#model").options].some(o => o.value === keep)) $("#model").value = keep;
+  modelChanged();
+  if (!$("#sets").children.length) addSet();
+  $("#sets").querySelectorAll(".lora").forEach(fillLoraRow);
+}
+function curModel() { return INFO.models.find(m => m.id === $("#model").value); }
+function modelChanged() {
+  const m = curModel(); if (!m) return;
+  $("#refbox").style.display = (m.kind === "edit" || m.kind === "video") ? "" : "none";
+  $("#reflabel").textContent = m.kind === "video" ? "Start picture (the first frame of the video)" : "Picture to edit / redraw";
+  $("#secbox").style.display = m.kind === "video" ? "" : "none";
+  let h = `Default ${m.steps ?? "?"} steps, cfg ${m.cfg ?? "?"}. Licence: ${esc(m.licence || "see MODELS.md")}`;
+  if (m.prompt_hint) h += "<br>" + esc(m.prompt_hint);
+  if (m.note) h += "<br>" + esc(m.note);
+  if (!m.installed && m.missing) h += '<div class="missing err">Missing files (put each in ComfyUI/models/&lt;folder&gt;):<br>' + m.missing.map(f => `${esc(f.folder)}/<a href="${esc(f.url)}" target="_blank">${esc(f.name)}</a> (${esc(f.size)})`).join("<br>") + "</div>";
+  $("#modelinfo").innerHTML = h;
+  document.querySelectorAll(".lora .t").forEach(t => t.style.display = Object.keys(m.lora_targets || {}).length > 1 ? "" : "none");
+}
+$("#model").onchange = modelChanged;
+function addSet() {
+  const d = document.createElement("div"); d.className = "set";
+  d.innerHTML = `<div class="row"><input class="sname" placeholder="set name (optional)"><span style="flex:0"><button class="small add">+ LoRA</button> <button class="small del">remove set</button></span></div>`;
+  d.querySelector(".add").onclick = () => addLora(d);
+  d.querySelector(".del").onclick = () => d.remove();
+  $("#sets").appendChild(d);
+}
+function addLora(set) {
+  const r = document.createElement("div"); r.className = "lora";
+  r.innerHTML = `<select class="ln"></select><input class="ls" type="number" step="0.05" value="1.0" title="strength"><select class="t"><option value="all">both</option><option value="high">high</option><option value="low">low</option></select><button class="small">x</button>`;
+  r.querySelector("button").onclick = () => r.remove();
+  set.appendChild(r); fillLoraRow(r); modelChanged();
+}
+function fillLoraRow(r) {
+  const s = r.querySelector(".ln"), v = s.value;
+  s.innerHTML = '<option value="">(pick a LoRA from ComfyUI/models/loras)</option>' + INFO.loras.map(l => `<option>${esc(l)}</option>`).join("");
+  s.value = v;
+}
+$("#addset").onclick = addSet;
+$("#reffile").onchange = async e => { const f = e.target.files[0]; if (!f) return; const u = await upload(f); REF = u.path; $("#refimg").src = u.url; };
+
+$("#queue").onclick = async () => {
+  const m = curModel();
+  const sets = [...$("#sets").children].map((d, i) => ({ name: d.querySelector(".sname").value || ("set " + (i + 1)),
+    loras: [...d.querySelectorAll(".lora")].map(r => ({ name: r.querySelector(".ln").value, strength: +r.querySelector(".ls").value, target: r.querySelector(".t").value })).filter(l => l.name) }));
+  const seeds = $("#seeds").value.split(",").map(s => s.trim()).filter(Boolean).map(Number);
+  const b = { kind: m.kind, model: m.id, name: $("#name").value, prompts: $("#prompts").value, negative: $("#negative").value, sets, seeds,
+    count: +$("#count").value || 1, reference: REF, steps: $("#steps").value, cfg: $("#cfg").value, seconds: $("#seconds").value };
+  if ($("#width").value && $("#height").value) { b.width = +$("#width").value; b.height = +$("#height").value; }
+  try { const j = await api("/api/job", b); $("#msg").innerHTML = `<span class="ok">Queued ${j.items.length} (${esc(j.id)}). See Results.</span>`; }
+  catch (e) { $("#msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+
+for (const k of ["picture", "sheet"]) $("#c-" + k).onchange = async e => { const f = e.target.files[0]; if (!f) return; const u = await upload(f); C[k] = u.path; $(`#c-${k}-img`).src = u.url; };
+$("#c-queue").onclick = async () => {
+  const b = { kind: "character", picture: C.picture && !C.sheet ? C.picture : "", sheet: C.sheet || "", extra: $("#c-extra").value,
+    head: $("#c-head").checked, body3d: $("#c-body3d").checked, head3d: $("#c-head3d").checked, triangles: +$("#c-tris").value,
+    texture: +$("#c-tex").value, seed: +$("#c-seed").value, wrap: $("#c-wrap").checked, base_mesh: $("#c-base").value.trim(), height_m: +$("#c-height").value };
+  try { const j = await api("/api/job", b); $("#c-msg").innerHTML = `<span class="ok">Queued: ${j.steps.map(s => s.kind).join(" → ")}. See Results.</span>`; }
+  catch (e) { $("#c-msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+
+async function loadJobs() {
+  const jobs = await api("/api/jobs");
+  const html = [];
+  for (const j of jobs) {
+    const parts = j.items || j.steps || [];
+    const done = parts.filter(p => p.status === "done").length;
+    const r = await api("/api/ratings?id=" + j.id);
+    let cells = parts.map(p => {
+      const url = p.file ? `/files/output/${j.id}/${encodeURIComponent(p.file)}` : "";
+      const isVid = /\.(mp4|webm)$/i.test(p.file || ""), is3d = /\.(glb|gltf|obj|fbx)$/i.test(p.file || "");
+      const media = !url ? "" : isVid ? `<video src="${url}" muted loop onmouseover="this.play()" onclick="big(this.src,1)"></video>` : is3d ? `<a href="${url}" download>Download ${esc(p.file)}</a><br>Open it in Blender (File > Import > glTF).` : `<img src="${url}" loading="lazy" onclick="big(this.src)">`;
+      const st = (r[p.file] || {}).stars || 0;
+      const label = p.kind ? p.kind.replace("_", " ") : `set ${p.set + 1}, prompt ${p.prompt + 1}, seed ${p.seed}`;
+      return `<div class="cell">${media}<div>${esc(label)} · ${esc(p.status)}${p.seconds ? " · " + p.seconds + " s" : ""}</div>
+        ${p.error ? `<div class="err">${esc(p.error)}</div>` : ""}
+        ${p.file && !is3d ? `<div class="stars" data-j="${j.id}" data-f="${esc(p.file)}">${[1,2,3,4,5].map(n => `<span class="${n <= st ? "on" : ""}" data-n="${n}">★</span>`).join("")}</div>
+        <button class="small" onclick="useAsStart('${j.id}','${esc(p.file)}')">use as start / reference</button>` : ""}</div>`;
+    }).join("");
+    html.push(`<div class="job"><h3>${esc(j.name || j.id)} <span class="hint">${esc(j.model || j.kind)} · ${esc(j.status)} · ${done}/${parts.length} · ${esc(j.message || "")}</span></h3>
+      ${j.status === "queued" || j.status === "running" ? `<button class="small" onclick="act('cancel','${j.id}')">cancel</button>` : `<button class="small" onclick="if(confirm('Delete this batch and its files?'))act('delete','${j.id}')">delete</button>`}
+      <div class="grid">${cells}</div></div>`);
+  }
+  $("#jobs").innerHTML = html.join("") || '<p class="hint">Nothing yet.</p>';
+  document.querySelectorAll(".stars span").forEach(s => s.onclick = async () => { const p = s.parentNode; await api("/api/rate", {id:p.dataset.j, file:p.dataset.f, stars:+s.dataset.n}); p.querySelectorAll("span").forEach(x => x.classList.toggle("on", +x.dataset.n <= +s.dataset.n)); });
+}
+async function act(a, id) { await api("/api/" + a, {id}); loadJobs(); }
+async function useAsStart(id, file) { const u = await api("/api/use_output", {id, file}); REF = u.path; $("#refimg").src = u.url; alert("Picked. Choose an edit or video model in Image/Video Maker; this picture is now its start picture."); }
+function big(src, vid) { $("#big").innerHTML = vid ? `<video src="${src}" controls autoplay loop></video>` : `<img src="${src}">`; $("#big").style.display = "flex"; }
+$("#big").onclick = () => { $("#big").style.display = "none"; $("#big").innerHTML = ""; };
+setInterval(() => { if (TAB === "results") loadJobs(); }, 8000);
+loadInfo();
+</script>
+</body>
+</html>
