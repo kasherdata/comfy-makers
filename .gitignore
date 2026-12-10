@@ -4,3 +4,5 @@ inputs/
 settings.json
 __pycache__/
 *.tmp
+queue.json
+card_reserved.txt

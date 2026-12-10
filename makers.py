@@ -41,6 +41,8 @@ DEFAULT_SETTINGS = {
 }
 LOCK = threading.Lock()
 WAKE = threading.Event()
+QUEUE_FILE = HERE / "queue.json"          # {"paused": bool}: the Queue tab's pause button
+RESERVED_FILE = HERE / "card_reserved.txt"  # any other program can create this to hold the queue
 
 
 def settings() -> dict:
@@ -353,6 +355,36 @@ def run_character(job: dict, save) -> None:
 
 
 # ---------------------------------------------------------------- queue runner
+# One queue for all three makers: one job on the graphics card at a time, in the order shown on
+# the Queue tab. Pausing (or a card_reserved.txt file) stops new jobs from starting; a job that is
+# already running finishes first.
+
+def job_order(j: dict) -> float:
+    if "order" in j:
+        return float(j["order"])
+    try:
+        return time.mktime(time.strptime(j["created"], "%Y-%m-%d %H:%M:%S"))
+    except (KeyError, ValueError):
+        return 0.0
+
+
+def waiting_jobs() -> list:
+    """Queued and running jobs, the running one first, then in queue order."""
+    jobs = [j for j in (read_json(p) for p in JOBS.glob("*.json")) if j and j.get("status") in ("queued", "running")]
+    return sorted(jobs, key=lambda j: (j["status"] != "running", job_order(j)))
+
+
+def hold_reason() -> str:
+    if read_json(QUEUE_FILE, {}).get("paused"):
+        return "Queue paused (press Resume on the Queue tab)."
+    if RESERVED_FILE.exists():
+        try:
+            who = RESERVED_FILE.read_text(encoding="utf-8-sig").strip()[:200]
+        except OSError:
+            who = ""
+        return "Graphics card reserved" + (f": {who}" if who else "") + " (delete card_reserved.txt to go on)."
+    return ""
+
 
 def load_job(jid: str) -> dict | None:
     return read_json(JOBS / f"{jid}.json")
@@ -362,11 +394,19 @@ def runner() -> None:
     while True:
         WAKE.wait(5)
         WAKE.clear()
-        queued = sorted((j for j in (read_json(p) for p in JOBS.glob("*.json")) if j and j.get("status") in ("queued", "running")),
-                        key=lambda j: j["created"])
+        queued = waiting_jobs()
         if not queued:
             continue
         job = queued[0]
+        hold = hold_reason() if job["status"] == "queued" else ""
+        if hold:
+            if job.get("message") != hold:
+                with LOCK:   # re-read so a cancel or move made meanwhile isn't overwritten
+                    on_disk = read_json(JOBS / f"{job['id']}.json")
+                    if on_disk and on_disk.get("status") == "queued":
+                        on_disk["message"] = hold
+                        write_json(JOBS / f"{job['id']}.json", on_disk)
+            continue
         if not comfy_up():
             job["message"] = "Waiting for ComfyUI at " + settings()["comfy_url"] + " (start it first)."
             write_json(JOBS / f"{job['id']}.json", job)
@@ -406,7 +446,7 @@ def new_id() -> str:
 
 def make_job(b: dict) -> dict:
     jid = new_id()
-    base = {"id": jid, "name": (b.get("name") or "").strip()[:120], "created": time.strftime("%Y-%m-%d %H:%M:%S"), "status": "queued", "message": "In the queue."}
+    base = {"id": jid, "name": (b.get("name") or "").strip()[:120], "created": time.strftime("%Y-%m-%d %H:%M:%S"), "status": "queued", "message": "In the queue.", "order": time.time()}
     if b["kind"] == "character":
         steps = []
         if b.get("picture"):
@@ -481,6 +521,14 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/jobs":
                 jobs = sorted((j for j in (read_json(p) for p in JOBS.glob("*.json")) if j), key=lambda j: j["created"], reverse=True)
                 return self.send(200, jobs)
+            if u.path == "/api/queue":
+                jobs = waiting_jobs()
+                for j in jobs:
+                    parts = j.get("items") or j.get("steps") or []
+                    j.update(done=sum(p["status"] in ("done", "failed") for p in parts), total=len(parts))
+                    j.pop("items", None), j.pop("steps", None), j.pop("prompts", None), j.pop("sets", None)
+                return self.send(200, {"paused": bool(read_json(QUEUE_FILE, {}).get("paused")),
+                                       "hold": hold_reason(), "comfy": comfy_up(), "jobs": jobs})
             if u.path == "/api/ratings":
                 return self.send(200, read_json(OUT / Path(q["id"]).name / "ratings.json", {}))
             if u.path.startswith("/files/"):
@@ -515,6 +563,27 @@ class Handler(BaseHTTPRequestHandler):
                         else:
                             j["cancel"] = True
                         write_json(p, j)
+                return self.send(200, {"ok": True})
+            if u.path == "/api/pause":
+                with LOCK:
+                    write_json(QUEUE_FILE, {"paused": bool(b.get("paused"))})
+                WAKE.set()
+                return self.send(200, {"ok": True})
+            if u.path == "/api/move":
+                # to: "up", "down", "top" or "bottom", among the jobs still waiting (the running one stays put)
+                with LOCK:
+                    q = [j for j in waiting_jobs() if j["status"] == "queued"]
+                    i = next((n for n, j in enumerate(q) if j["id"] == Path(b["id"]).name), None)
+                    if i is None:
+                        return self.send(400, {"error": "That job isn't waiting in the queue."})
+                    j = q.pop(i)
+                    to = b.get("to", "up")
+                    q.insert({"up": max(i - 1, 0), "down": i + 1, "top": 0}.get(to, len(q)), j)
+                    base = time.time() - len(q) - 1e6   # keep the new order ahead of jobs queued later
+                    for n, x in enumerate(q):
+                        x["order"] = base + n
+                        write_json(JOBS / f"{x['id']}.json", x)
+                WAKE.set()
                 return self.send(200, {"ok": True})
             if u.path == "/api/delete":
                 jid = Path(b["id"]).name

@@ -44,6 +44,7 @@ button.small { background:#2a303b; color:var(--text); border:1px solid var(--lin
   <button class="tab on" data-t="image">Image Maker</button>
   <button class="tab" data-t="video">Video Maker</button>
   <button class="tab" data-t="character">Character Maker</button>
+  <button class="tab" data-t="queue">Queue</button>
   <button class="tab" data-t="results">Results</button>
   <span id="status">…</span>
 </header>
@@ -108,6 +109,11 @@ button.small { background:#2a303b; color:var(--text); border:1px solid var(--lin
   </div>
 </section>
 
+<section id="s-queue"><div class="card">
+  <p class="hint">One queue for all three makers: the graphics card does one job at a time, top first. Pause stops new jobs from starting (a running job finishes first). Another program can also hold the queue by creating a file called <code>card_reserved.txt</code> in this folder; delete it to go on.</p>
+  <button class="small" id="pausebtn">Pause</button> <span id="qstate"></span>
+  <div id="queue-list"></div>
+</div></section>
 <section id="s-results"><div class="card" id="jobs"></div></section>
 </main>
 <div id="big"></div>
@@ -124,6 +130,8 @@ document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
   $("#s-make").classList.toggle("on", TAB === "image" || TAB === "video");
   $("#s-character").classList.toggle("on", TAB === "character");
   $("#s-results").classList.toggle("on", TAB === "results");
+  $("#s-queue").classList.toggle("on", TAB === "queue");
+  if (TAB === "queue") loadQueue();
   if (TAB === "image" || TAB === "video") fillModels();
   if (TAB === "results") loadJobs();
 });
@@ -186,7 +194,7 @@ $("#queue").onclick = async () => {
   const b = { kind: m.kind, model: m.id, name: $("#name").value, prompts: $("#prompts").value, negative: $("#negative").value, sets, seeds,
     count: +$("#count").value || 1, reference: REF, steps: $("#steps").value, cfg: $("#cfg").value, seconds: $("#seconds").value };
   if ($("#width").value && $("#height").value) { b.width = +$("#width").value; b.height = +$("#height").value; }
-  try { const j = await api("/api/job", b); $("#msg").innerHTML = `<span class="ok">Queued ${j.items.length} (${esc(j.id)}). See Results.</span>`; }
+  try { const j = await api("/api/job", b); $("#msg").innerHTML = `<span class="ok">Queued ${j.items.length} (${esc(j.id)}). See Queue / Results.</span>`; }
   catch (e) { $("#msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 };
 
@@ -224,11 +232,28 @@ async function loadJobs() {
   $("#jobs").innerHTML = html.join("") || '<p class="hint">Nothing yet.</p>';
   document.querySelectorAll(".stars span").forEach(s => s.onclick = async () => { const p = s.parentNode; await api("/api/rate", {id:p.dataset.j, file:p.dataset.f, stars:+s.dataset.n}); p.querySelectorAll("span").forEach(x => x.classList.toggle("on", +x.dataset.n <= +s.dataset.n)); });
 }
+let PAUSED = false;
+async function loadQueue() {
+  const q = await api("/api/queue");
+  PAUSED = q.paused;
+  $("#pausebtn").textContent = PAUSED ? "Resume" : "Pause";
+  $("#qstate").innerHTML = (q.hold ? `<span class="err">${esc(q.hold)}</span>` : '<span class="ok">Running</span>') + (q.comfy ? "" : ' · <span class="err">ComfyUI not running</span>');
+  const rows = q.jobs.map((j, n) => {
+    const kind = j.kind === "character" ? "Character" : j.kind === "video" ? "Video" : "Image";
+    const btns = j.status === "running" ? '<b>on the card now</b>' :
+      `<button class="small" onclick="move('${j.id}','top')" title="to the top">⤒</button> <button class="small" onclick="move('${j.id}','up')">↑</button> <button class="small" onclick="move('${j.id}','down')">↓</button> <button class="small" onclick="move('${j.id}','bottom')" title="to the bottom">⤓</button>`;
+    return `<div class="job"><b>${n + 1}.</b> ${esc(kind)}: ${esc(j.name || j.id)} <span class="hint">${esc(j.model || "")} · ${j.done}/${j.total} · ${esc(j.message || "")}</span><br>${btns}
+      <button class="small" onclick="act('cancel','${j.id}').then(loadQueue)">cancel</button></div>`;
+  });
+  $("#queue-list").innerHTML = rows.join("") || '<p class="hint">The queue is empty.</p>';
+}
+async function move(id, to) { await api("/api/move", {id, to}); loadQueue(); }
+$("#pausebtn").onclick = async () => { await api("/api/pause", {paused: !PAUSED}); loadQueue(); };
 async function act(a, id) { await api("/api/" + a, {id}); loadJobs(); }
 async function useAsStart(id, file) { const u = await api("/api/use_output", {id, file}); REF = u.path; $("#refimg").src = u.url; alert("Picked. Choose an edit or video model in Image/Video Maker; this picture is now its start picture."); }
 function big(src, vid) { $("#big").innerHTML = vid ? `<video src="${src}" controls autoplay loop></video>` : `<img src="${src}">`; $("#big").style.display = "flex"; }
 $("#big").onclick = () => { $("#big").style.display = "none"; $("#big").innerHTML = ""; };
-setInterval(() => { if (TAB === "results") loadJobs(); }, 8000);
+setInterval(() => { if (TAB === "results") loadJobs(); if (TAB === "queue") loadQueue(); }, 5000);
 loadInfo();
 </script>
 </body>

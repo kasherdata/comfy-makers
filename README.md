@@ -55,6 +55,10 @@ Mac/Linux: start ComfyUI as usual, then run `./start.sh` (or `python3 makers.py`
     - and, if you tick wrap, `05_wrapped.glb`.
   - Check each sheet before trusting the 3D: if the three views don't agree (a different arm pose, a missing limb), the sculpt will be wrong too.
   - Re-queue with another seed or a few extra words, e.g. "arms hanging straight down", until the sheet is right.
+- **Queue:** one queue for all three makers, so the graphics card does one job at a time.
+  - Jobs run top first. Use the arrows to move a job up, down, to the top or to the bottom. The running job stays where it is.
+  - **Pause** stops new jobs from starting; the job already running finishes first. **Resume** goes on.
+  - **Holding the card for another program** (a game, Blender, a training run): create a file called `card_reserved.txt` in the Comfy Makers folder, with a line saying who is using the card. The queue waits until you delete it.
 - **Results:** every batch with its pictures, clips or 3D files.
   - Click a star to rate; ratings are saved in `output/<batch>/ratings.json`.
   - **use as start / reference** sends a result to the Image or Video Maker.
